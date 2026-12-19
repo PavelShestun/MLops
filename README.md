@@ -19,7 +19,7 @@
 | 10 | Docker в ML: CUDA, версии модели, выбор версии в сервисе | `docker/cuda/`, `publish.py`, `artifacts/vN/` | ✅ |
 | 11 | Kubernetes (kind): Pod, Deployment, Service, откат | `k8s/` | ✅ |
 | 12 | ConfigMap, Secret, PVC, обучение Job в кластере | `k8s/configmap.yaml`, `pvc.yaml`, `train-job.yaml` | ✅ |
-| 13 | CI/CD: GitHub Actions | `.github/workflows/ci.yml` | |
+| 13 | CI: GitHub Actions — ruff, ty, pytest на 3.12/3.13, сборка образов | `.github/workflows/ci.yml` | ✅ |
 | 14 | Helm-чарт | `helm/iris-chart/` | |
 | 15 | Airflow: оркестрация пайплайна, итоговая документация | `dags/` | |
 
@@ -76,6 +76,9 @@ kubectl create secret generic iris-serve-secret -n stage --from-literal=.api-key
 kubectl apply -f k8s/configmap.yaml -f k8s/deployment.yaml -f k8s/service.yaml -n stage
 kubectl port-forward svc/iris-serve -n stage 8080:80   # /predict — с заголовком X-API-Key: $KEY
 ```
+
+Те же проверки GitHub Actions запускает на каждый push в `main` и `pshestun/**` и на каждый PR:
+ruff и ty → pytest (Python 3.12 и 3.13, покрытие ≥ 90%) → сборка образов serve и train с тегом коммита.
 
 Отчёты по каждому ДЗ — в `homework/hwNN/README.md`.
 
