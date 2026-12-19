@@ -19,7 +19,7 @@ spec:
     spec:
       containers:
         - name: serve # это имя указывают в kubectl set image deployment/iris-serve serve=...
-          image: iris-serve:0.1
+          image: iris-serve:0.2
           imagePullPolicy: IfNotPresent
           env:
             - name: MODEL_PATH
