@@ -9,3 +9,11 @@ def class_name(index: int) -> str:
         max_index = len(CLASS_NAMES) - 1
         raise ValueError(f"Номер класса должен быть от 0 до {max_index}, получено {index}")
     return CLASS_NAMES[index]
+
+
+def class_index(name: str) -> int:
+    """Вернуть номер класса по названию сорта (без учёта регистра)."""
+    try:
+        return CLASS_NAMES.index(name.strip().lower())
+    except ValueError:
+        raise ValueError(f"Неизвестный сорт ириса: {name!r}") from None
