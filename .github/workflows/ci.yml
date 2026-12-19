@@ -33,3 +33,37 @@ jobs:
       - run: uv run ruff check --output-format=github . # ошибки — пометками прямо в коде на GitHub
       - run: uv run ruff format --check .
       - run: uv run ty check src tests
+
+  test:
+    name: pytest (Python ${{ matrix.python }})
+    needs: lint # тесты не запускаются, пока не прошёл lint
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false # упавшая версия Python не отменяет другую
+      matrix:
+        python: ["3.12", "3.13"] # два задания с одинаковыми шагами
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true
+          python-version: ${{ matrix.python }}
+      - run: uv sync --locked
+      - name: pytest с покрытием
+        run: >-
+          uv run pytest -q --junitxml=report.xml
+          --cov --cov-report=term --cov-report=xml:coverage.xml
+          --cov-fail-under=90
+      - name: Покрытие в сводку прогона
+        if: always() # и когда тесты упали — тогда сводка нужнее всего
+        run: uv run coverage report --format=markdown >> "$GITHUB_STEP_SUMMARY"
+      - name: Сохранить отчёты
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: test-reports-py${{ matrix.python }}
+          path: |
+            report.xml
+            coverage.xml
+          retention-days: 7
