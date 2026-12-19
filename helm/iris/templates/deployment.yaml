@@ -1,0 +1,65 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: {{ include "iris.fullname" . }}-serve
+  labels:
+    {{- include "iris.labels" . | nindent 4 }}
+    app.kubernetes.io/component: serve
+spec:
+  replicas: {{ .Values.replicaCount }}
+  selector:
+    matchLabels:
+      {{- include "iris.selectorLabels" . | nindent 6 }}
+      app.kubernetes.io/component: serve
+  template:
+    metadata:
+      annotations:
+        # Хэш ConfigMap в шаблоне Pod: изменили ConfigMap — изменился шаблон —
+        # Deployment сам заменяет Pod (без kubectl rollout restart, как в ДЗ 12).
+        checksum/config: {{ include (print $.Template.BasePath "/configmap.yaml") . | sha256sum }}
+      labels:
+        {{- include "iris.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: serve
+    spec:
+      containers:
+        - name: serve
+          image: {{ include "iris.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          envFrom:
+            - configMapRef:
+                name: {{ include "iris.fullname" . }}-serve
+          ports:
+            - name: http
+              containerPort: 8000
+          volumeMounts:
+            - name: models
+              mountPath: /models
+              readOnly: true
+            {{- if .Values.apiKey.existingSecret }}
+            - name: api-key
+              mountPath: /etc/iris-secret
+              readOnly: true
+            {{- end }}
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          resources:
+            {{- toYaml .Values.resources | nindent 12 }}
+      volumes:
+        - name: models
+          hostPath:
+            path: {{ .Values.models.hostPath }}
+            type: Directory
+        {{- with .Values.apiKey.existingSecret }}
+        - name: api-key
+          secret:
+            secretName: {{ . }}
+        {{- end }}

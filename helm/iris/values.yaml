@@ -1,0 +1,34 @@
+# Значения по умолчанию. Перекрываются по порядку:
+#   values.yaml → -f файл → -f другой файл → --set / --set-file (последнее побеждает)
+# Итоговые значения релиза: helm get values iris -n stage --all
+
+# Число реплик сервиса
+replicaCount: 3
+
+image:
+  repository: iris-serve
+  tag: "" # пусто → appVersion из Chart.yaml
+  pullPolicy: IfNotPresent # образы загружены в узлы kind через kind load
+
+model:
+  version: v1 # каталог /models/<version>; сервис читает /models/<version>/model.onnx
+
+# Где лежат версии модели: каталог узла kind (artifacts/ проекта, смонтирован через kind-config.yaml)
+models:
+  hostPath: /artifacts
+
+apiKey:
+  # Имя Secret с ключом .api-key. Чарт Secret не создаёт: ключа нет ни в Git, ни в values.
+  #   kubectl create secret generic iris-serve-secret -n stage --from-literal=.api-key="$(openssl rand -hex 16)"
+  # Пусто — /predict без ключа.
+  existingSecret: ""
+
+service:
+  port: 80
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 96Mi
+  limits:
+    memory: 256Mi

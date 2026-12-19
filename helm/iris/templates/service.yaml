@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "iris.fullname" . }}-serve
+  labels:
+    {{- include "iris.labels" . | nindent 4 }}
+spec:
+  type: ClusterIP
+  selector:
+    {{- include "iris.selectorLabels" . | nindent 4 }}
+    app.kubernetes.io/component: serve # без этой метки Service слал бы запросы и в Pod обучения
+  ports:
+    - name: http
+      port: {{ .Values.service.port }}
+      targetPort: http

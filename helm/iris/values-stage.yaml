@@ -1,0 +1,7 @@
+# Окружение stage: поверх values.yaml
+#   helm upgrade --install iris helm/iris -n stage -f helm/iris/values-stage.yaml
+replicaCount: 2
+model:
+  version: v2
+apiKey:
+  existingSecret: iris-serve-secret

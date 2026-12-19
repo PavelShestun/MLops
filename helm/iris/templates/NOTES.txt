@@ -1,0 +1,14 @@
+Релиз {{ .Release.Name }} (ревизия {{ .Release.Revision }}) в namespace {{ .Release.Namespace }}.
+Модель: /models/{{ .Values.model.version }}, образ {{ include "iris.image" . }}.
+
+Проверить сервис:
+  kubectl rollout status deployment/{{ include "iris.fullname" . }}-serve -n {{ .Release.Namespace }}
+  kubectl port-forward svc/{{ include "iris.fullname" . }}-serve -n {{ .Release.Namespace }} 8080:{{ .Values.service.port }}
+  curl http://127.0.0.1:8080/health
+{{- if .Values.apiKey.existingSecret }}
+
+/predict требует ключ из Secret {{ .Values.apiKey.existingSecret }}:
+  KEY=$(kubectl get secret {{ .Values.apiKey.existingSecret }} -n {{ .Release.Namespace }} -o jsonpath='{.data.\.api-key}' | base64 -d)
+  curl -X POST http://127.0.0.1:8080/predict -H "X-API-Key: $KEY" -H 'Content-Type: application/json' -d '{"features": [6.7, 3.0, 5.2, 2.3]}'
+{{- end }}
+

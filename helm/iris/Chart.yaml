@@ -1,0 +1,12 @@
+# Чарт — пакет: метаданные, шаблоны манифестов и значения по умолчанию.
+#   helm lint helm/iris
+#   helm template iris helm/iris            # готовый YAML без установки
+#   helm upgrade --install iris helm/iris -n stage
+apiVersion: v2 # формат чарта для Helm 3 и 4
+name: iris
+description: Iris — сервис классификации (FastAPI + ONNX) и обучение модели в кластере
+type: application
+# version — версия самого чарта (шаблонов); меняется при правке шаблонов.
+version: 0.1.0
+# appVersion — версия приложения: тег образа iris-serve, если image.tag пуст.
+appVersion: "0.3"

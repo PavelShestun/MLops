@@ -1,0 +1,11 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "iris.fullname" . }}-serve
+  labels:
+    {{- include "iris.labels" . | nindent 4 }}
+data:
+  MODEL_PATH: /models/{{ .Values.model.version }}
+  {{- if .Values.apiKey.existingSecret }}
+  API_KEY_FILE: /etc/iris-secret/.api-key
+  {{- end }}
