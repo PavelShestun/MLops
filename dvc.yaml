@@ -27,6 +27,7 @@ stages:
     - src/iris_mlops/dataset.py
     - src/iris_mlops/model.py
     - src/iris_mlops/stages/train.py
+    - src/iris_mlops/tracking.py
     - src/iris_mlops/training.py
     - src/iris_mlops/transforms.py
     params:

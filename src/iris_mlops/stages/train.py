@@ -1,9 +1,13 @@
-"""Стадия train: обучить IrisMLP с параметрами из params.yaml → models/model.pt."""
+"""Стадия train: обучить IrisMLP с параметрами из params.yaml → models/model.pt.
+
+Если задан MLFLOW_TRACKING_URI, обучение дополнительно записывается в MLflow.
+"""
 
 from pathlib import Path
 
 from iris_mlops.dataset import load_params
 from iris_mlops.model import save_model
+from iris_mlops.tracking import log_train_run, tracking_uri
 from iris_mlops.training import TrainConfig, fit, load_tensors
 
 TRAIN = Path("data/split/train.csv")
@@ -16,6 +20,11 @@ def main() -> None:
     model, losses = fit(x, y, config)
     save_model(model, MODEL)
     print(f"train: {config}, loss {losses[0]:.3f} → {losses[-1]:.3f}")
+
+    uri = tracking_uri()
+    if uri is not None:
+        run_id = log_train_run(uri, config, losses, TRAIN, MODEL)
+        print(f"train: MLflow run {run_id}")
 
 
 if __name__ == "__main__":
