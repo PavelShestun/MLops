@@ -12,7 +12,7 @@
 | 3 | DVC: версионирование данных, пайплайн | `data/*.dvc`, `dvc.yaml`, `params.yaml` | ✅ |
 | 4 | pytest: тесты, фикстуры, покрытие, monkeypatch | `tests/` | ✅ |
 | 5 | MLflow: трекинг экспериментов, PyTorch | `model.py`, `experiments/` | ✅ |
-| 6 | DVC experiments, отладка и профилирование Torch | `dvc exp`, `torch.profiler` | |
+| 6 | DVC experiments, отладка и профилирование Torch | `dvc exp`, `tracking.py`, `debug/` | ✅ |
 | 7 | Model Registry, ONNX, проверка паритета | регистрация, `export_onnx.py` | |
 | 8 | Docker: образы train и serve | `docker/`, `serve.py` (FastAPI) | |
 | 9 | Docker Compose: MLflow + сервис | `docker-compose.yml` | |
