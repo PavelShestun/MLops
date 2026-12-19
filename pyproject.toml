@@ -9,6 +9,7 @@ authors = [
 requires-python = ">=3.12"
 dependencies = [
     "pyyaml>=6.0.5",
+    "torch>=2.16.0",
 ]
 
 [project.scripts]
@@ -46,3 +47,12 @@ source = ["iris_mlops"]
 show_missing = true
 # Блок запуска модуля как скрипта тестами не вызывается — не считаем его пропуском
 exclude_also = ['if __name__ == "__main__":']
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+# CPU-сборки PyTorch: без CUDA колесо в разы меньше
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
