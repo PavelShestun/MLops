@@ -1,0 +1,84 @@
+"""HTTP-сервис: классификация ириса моделью ONNX через ONNX Runtime — без PyTorch.
+
+uv run uvicorn iris_mlops.serve:app --port 8000
+MODEL_PATH=/models/model.onnx uvicorn iris_mlops.serve:app --host 0.0.0.0 --port 8000
+
+Модуль импортирует только onnxruntime, numpy, fastapi и iris_mlops.labels,
+поэтому работает в образе с группой зависимостей serve.
+"""
+
+import hashlib
+import os
+from collections.abc import AsyncGenerator
+from contextlib import asynccontextmanager
+from pathlib import Path
+
+import numpy as np
+import onnxruntime as ort
+from fastapi import FastAPI
+from pydantic import BaseModel, Field
+
+from iris_mlops.labels import CLASS_NAMES
+
+
+class Model:
+    """ONNX-сессия и сведения о файле модели (md5 совпадает с хэшем в dvc.lock)."""
+
+    def __init__(self, path: Path) -> None:
+        self.path = path
+        self.md5 = hashlib.md5(path.read_bytes()).hexdigest()
+        self.session = ort.InferenceSession(str(path), providers=["CPUExecutionProvider"])
+        self.input_name = self.session.get_inputs()[0].name
+
+    def probabilities(self, features: list[list[float]]) -> np.ndarray:
+        x = np.asarray(features, dtype=np.float32)
+        (logits,) = self.session.run(None, {self.input_name: x})
+        logits = np.asarray(logits)
+        exp = np.exp(logits - logits.max(axis=1, keepdims=True))
+        return exp / exp.sum(axis=1, keepdims=True)
+
+
+model: Model | None = None
+
+
+@asynccontextmanager
+async def lifespan(_: FastAPI) -> AsyncGenerator[None]:
+    """Загрузить модель один раз при старте сервиса; без файла сервис не стартует."""
+    global model
+    model = Model(Path(os.getenv("MODEL_PATH", "models/model.onnx")))
+    yield
+    model = None
+
+
+app = FastAPI(title="iris-mlops", lifespan=lifespan)
+
+
+class Flower(BaseModel):
+    # длина и ширина чашелистика, длина и ширина лепестка, см — ровно 4 числа
+    features: list[float] = Field(min_length=4, max_length=4)
+
+
+def _model() -> Model:
+    if model is None:  # сюда не попасть, пока lifespan не загрузил модель
+        raise RuntimeError("модель не загружена")
+    return model
+
+
+@app.get("/health")
+def health() -> dict:
+    m = _model()
+    return {"status": "ok", "model": {"path": str(m.path), "md5": m.md5}}
+
+
+@app.post("/predict")
+def predict(flower: Flower) -> dict:
+    m = _model()
+    probs = m.probabilities([flower.features])[0]
+    best = int(probs.argmax())
+    return {
+        "class": CLASS_NAMES[best],
+        "probabilities": {
+            name: round(float(p), 4) for name, p in zip(CLASS_NAMES, probs, strict=True)
+        },
+        "model_md5": m.md5,
+    }

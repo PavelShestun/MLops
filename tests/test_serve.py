@@ -1,0 +1,55 @@
+"""HTTP-сервис на ONNX: /health, /predict и проверка входа."""
+
+import hashlib
+
+import pytest
+import torch
+from fastapi.testclient import TestClient
+
+from iris_mlops.model import IrisMLP
+from iris_mlops.onnx_export import export_onnx
+from iris_mlops.serve import app
+
+
+@pytest.fixture(scope="module")
+def onnx_path(tmp_path_factory):
+    """Модель, которая всегда отвечает «setosa»: смещение выхода у класса 0 огромное."""
+    model = IrisMLP(torch.zeros(4), torch.ones(4), hidden=4).eval()
+    with torch.no_grad():
+        for p in model.parameters():
+            p.zero_()
+        *_, last_bias = model.parameters()  # смещение выходного слоя
+        last_bias[0] = 10.0
+    path = tmp_path_factory.mktemp("serve") / "model.onnx"
+    export_onnx(model, path)
+    return path
+
+
+@pytest.fixture
+def client(onnx_path, monkeypatch):
+    monkeypatch.setenv("MODEL_PATH", str(onnx_path))
+    with TestClient(app) as c:  # with — запускает lifespan, то есть загрузку модели
+        yield c
+
+
+def test_health_reports_model_md5(client, onnx_path):
+    body = client.get("/health").json()
+    assert body["status"] == "ok"
+    assert body["model"]["md5"] == hashlib.md5(onnx_path.read_bytes()).hexdigest()
+
+
+def test_predict_returns_class_and_probabilities(client):
+    body = client.post("/predict", json={"features": [5.1, 3.5, 1.4, 0.2]}).json()
+    assert body["class"] == "setosa"
+    assert sum(body["probabilities"].values()) == pytest.approx(1.0, abs=1e-3)
+
+
+@pytest.mark.parametrize("features", [[1.0, 2.0, 3.0], [1.0, 2.0, 3.0, 4.0, 5.0], ["a", 1, 2, 3]])
+def test_predict_rejects_bad_input(client, features):
+    assert client.post("/predict", json={"features": features}).status_code == 422
+
+
+def test_missing_model_fails_at_startup(tmp_path, monkeypatch):
+    monkeypatch.setenv("MODEL_PATH", str(tmp_path / "nope.onnx"))
+    with pytest.raises(FileNotFoundError), TestClient(app):
+        pass
