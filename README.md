@@ -9,7 +9,7 @@
 
 | ДЗ | Тема | Практика в `documents/` | Что появится в проекте | Статус |
 |---|---|---|---|---|
-| 1 | uv, ruff, ty — каркас проекта | — (только пример на GitHub) | `pyproject.toml`, `src/iris_mlops/` | |
+| 1 | uv, ruff, ty — каркас проекта | — (только пример на GitHub) | `pyproject.toml`, `src/iris_mlops/` | ✅ |
 | 2 | Git: ветки, коммиты, Pull Request | — (только пример на GitHub) | история веток и PR | |
 | 3 | DVC: версионирование данных, пайплайн | `3_DVC` | `data/*.dvc`, `dvc.yaml`, `params.yaml` | |
 | 4 | pytest: тесты, фикстуры, покрытие, monkeypatch | `4_pytest` | `tests/` | |
@@ -24,6 +24,17 @@
 | 13 | CI/CD: GitHub Actions | `13_CI_CD_GitLab_YAML` | `.github/workflows/ci.yml` | |
 | 14 | Airflow: оркестрация пайплайна | `15_Apache_Airflow` | `dags/` | |
 | 15 | Финальный пайплайн и документация | — | итоговый README | |
+
+## Как запустить
+
+```bash
+uv sync                 # поставить зависимости в .venv
+uv run iris-mlops       # CLI проекта
+uv run ruff check .     # линтер
+uv run ty check src     # проверка типов
+```
+
+Отчёты по каждому ДЗ — в `homework/hwNN/README.md`.
 
 ## Стек
 
