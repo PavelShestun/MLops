@@ -20,7 +20,7 @@
 | 11 | Kubernetes (kind): Pod, Deployment, Service, откат | `k8s/` | ✅ |
 | 12 | ConfigMap, Secret, PVC, обучение Job в кластере | `k8s/configmap.yaml`, `pvc.yaml`, `train-job.yaml` | ✅ |
 | 13 | CI: GitHub Actions — ruff, ty, pytest на 3.12/3.13, сборка образов | `.github/workflows/ci.yml` | ✅ |
-| 14 | Helm-чарт | `helm/iris-chart/` | |
+| 14 | Helm-чарт: окружения stage и production, обучение Job, helm test | `helm/iris/` | ✅ |
 | 15 | Airflow: оркестрация пайплайна, итоговая документация | `dags/` | |
 
 ## Как запустить
@@ -75,6 +75,16 @@ KEY=$(openssl rand -hex 16)
 kubectl create secret generic iris-serve-secret -n stage --from-literal=.api-key="$KEY"
 kubectl apply -f k8s/configmap.yaml -f k8s/deployment.yaml -f k8s/service.yaml -n stage
 kubectl port-forward svc/iris-serve -n stage 8080:80   # /predict — с заголовком X-API-Key: $KEY
+```
+
+То же одним чартом Helm — окружение задаёт файл значений:
+
+```bash
+kubectl create namespace production
+kubectl create secret generic iris-serve-secret -n production --from-literal=.api-key="$(openssl rand -hex 16)"
+helm upgrade --install iris helm/iris -n production -f helm/iris/values-production.yaml \
+  --set-file train.data.train=data/split/train.csv --set-file train.data.test=data/split/test.csv
+helm test iris -n production
 ```
 
 Те же проверки GitHub Actions запускает на каждый push в `main` и `pshestun/**` и на каждый PR:
