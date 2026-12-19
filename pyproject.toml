@@ -21,6 +21,8 @@ build-backend = "uv_build"
 [dependency-groups]
 dev = [
     "dvc[s3]>=3.67.1",
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
     "ruff>=0.17.8",
     "ty>=1.5.0",
 ]
@@ -32,3 +34,7 @@ target-version = "py312"
 [tool.ruff.lint]
 # E/F — базовые ошибки, I — сортировка импортов, UP — современный синтаксис, B — частые баги
 select = ["E", "F", "I", "UP", "B"]
+
+[tool.pytest.ini_options]
+# где искать тесты: только в каталоге tests/
+testpaths = ["tests"]
