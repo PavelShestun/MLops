@@ -18,7 +18,7 @@
 | 9 | Docker Compose: MLflow, обучение, сервис | `compose.yaml` | ✅ |
 | 10 | Docker в ML: CUDA, версии модели, выбор версии в сервисе | `docker/cuda/`, `publish.py`, `artifacts/vN/` | ✅ |
 | 11 | Kubernetes (kind): Pod, Deployment, Service, откат | `k8s/` | ✅ |
-| 12 | ConfigMap, Secret, PVC | `k8s/configmap.yaml`, `secret` | |
+| 12 | ConfigMap, Secret, PVC, обучение Job в кластере | `k8s/configmap.yaml`, `pvc.yaml`, `train-job.yaml` | ✅ |
 | 13 | CI/CD: GitHub Actions | `.github/workflows/ci.yml` | |
 | 14 | Helm-чарт | `helm/iris-chart/` | |
 | 15 | Airflow: оркестрация пайплайна, итоговая документация | `dags/` | |
@@ -63,10 +63,18 @@ docker run -d --name iris-api -p 127.0.0.1:8000:8000 -v "$PWD/artifacts:/models:
 
 ```bash
 kind create cluster --name iris --config k8s/kind-config.yaml
-kind load docker-image iris-serve:0.2 --name iris
+kind load docker-image iris-serve:0.3 --name iris
+kind load docker-image iris-train:0.3 --name iris --nodes iris-worker,iris-worker2
 kubectl create namespace stage
-kubectl apply -f k8s/deployment.yaml -f k8s/service.yaml -n stage
-kubectl port-forward svc/iris-serve -n stage 8080:80
+# обучение: данные — ConfigMap из файлов, модель v3 — на PVC
+kubectl create configmap iris-data -n stage --from-file=data/split/
+kubectl apply -f k8s/pvc.yaml -f k8s/train-job.yaml -n stage
+kubectl wait -n stage --for=condition=complete job/iris-train --timeout=300s
+# сервис: ключ API в Secret (в Git его нет), настройки в ConfigMap
+KEY=$(openssl rand -hex 16)
+kubectl create secret generic iris-serve-secret -n stage --from-literal=.api-key="$KEY"
+kubectl apply -f k8s/configmap.yaml -f k8s/deployment.yaml -f k8s/service.yaml -n stage
+kubectl port-forward svc/iris-serve -n stage 8080:80   # /predict — с заголовком X-API-Key: $KEY
 ```
 
 Отчёты по каждому ДЗ — в `homework/hwNN/README.md`.
