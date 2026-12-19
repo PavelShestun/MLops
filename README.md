@@ -17,7 +17,7 @@
 | 8 | Docker: образы train и serve | `docker/`, `serve.py` (FastAPI) | ✅ |
 | 9 | Docker Compose: MLflow, обучение, сервис | `compose.yaml` | ✅ |
 | 10 | Docker в ML: CUDA, версии модели, выбор версии в сервисе | `docker/cuda/`, `publish.py`, `artifacts/vN/` | ✅ |
-| 11 | Kubernetes (kind): Deployment, Service | `k8s/` | |
+| 11 | Kubernetes (kind): Pod, Deployment, Service, откат | `k8s/` | ✅ |
 | 12 | ConfigMap, Secret, PVC | `k8s/configmap.yaml`, `secret` | |
 | 13 | CI/CD: GitHub Actions | `.github/workflows/ci.yml` | |
 | 14 | Helm-чарт | `helm/iris-chart/` | |
@@ -57,6 +57,16 @@ docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/data/split:/app/data/split:r
   -v "$PWD/artifacts:/artifacts" -e MODEL_VERSION=v2 -e TRAIN_HIDDEN=16 iris-train:0.3
 docker run -d --name iris-api -p 127.0.0.1:8000:8000 -v "$PWD/artifacts:/models:ro" \
   -e MODEL_PATH=/models/v2 iris-serve:0.2
+```
+
+Сервис в Kubernetes (kind):
+
+```bash
+kind create cluster --name iris --config k8s/kind-config.yaml
+kind load docker-image iris-serve:0.2 --name iris
+kubectl create namespace stage
+kubectl apply -f k8s/deployment.yaml -f k8s/service.yaml -n stage
+kubectl port-forward svc/iris-serve -n stage 8080:80
 ```
 
 Отчёты по каждому ДЗ — в `homework/hwNN/README.md`.
