@@ -14,7 +14,7 @@
 | 5 | MLflow: трекинг экспериментов, PyTorch | `model.py`, `experiments/` | ✅ |
 | 6 | DVC experiments, отладка и профилирование Torch | `dvc exp`, `tracking.py`, `debug/` | ✅ |
 | 7 | Model Registry, ONNX, проверка паритета | `onnx_export.py`, `registry/`, `parity.json` | ✅ |
-| 8 | Docker: образы train и serve | `docker/`, `serve.py` (FastAPI) | |
+| 8 | Docker: образы train и serve | `docker/`, `serve.py` (FastAPI) | ✅ |
 | 9 | Docker Compose: MLflow + сервис | `docker-compose.yml` | |
 | 10 | Kubernetes (kind): Deployment, Service | `k8s/` | |
 | 11 | ConfigMap, Secret, PVC | `k8s/configmap.yaml`, `secret` | |
@@ -30,6 +30,15 @@ uv sync                 # поставить зависимости в .venv
 uv run iris-mlops       # CLI проекта
 uv run ruff check .     # линтер
 uv run ty check src     # проверка типов
+```
+
+Сервис в Docker (модель — `models/model.onnx` из DVC):
+
+```bash
+docker build -f docker/serve.Dockerfile -t iris-serve:0.1 .
+docker run -d --name iris-api -p 127.0.0.1:8000:8000 -v "$PWD/models:/models:ro" iris-serve:0.1
+curl -sS -X POST http://127.0.0.1:8000/predict -H 'Content-Type: application/json' \
+  -d '{"features": [5.1, 3.5, 1.4, 0.2]}'
 ```
 
 Отчёты по каждому ДЗ — в `homework/hwNN/README.md`.
