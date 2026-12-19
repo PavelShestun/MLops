@@ -129,3 +129,43 @@ stages:
       hash: md5
       md5: 20498ffe43c2e786117f33ba621cd86e
       size: 41
+  export:
+    cmd: uv run python -m iris_mlops.stages.export
+    deps:
+    - path: data/split/test.csv
+      hash: md5
+      md5: d74e734341fe25df28d54c73e064469e
+      size: 866
+    - path: models/model.pt
+      hash: md5
+      md5: 82a88fb409f5b27fd623c8f5d360ac64
+      size: 3005
+    - path: src/iris_mlops/dataset.py
+      hash: md5
+      md5: 5a7be4189873b211ae8dec78a83393e8
+      size: 1410
+    - path: src/iris_mlops/model.py
+      hash: md5
+      md5: 2626f12581eaaa625d6117149028072d
+      size: 1900
+    - path: src/iris_mlops/onnx_export.py
+      hash: md5
+      md5: 06e4ab4439dab98a9f56dea4bcb47a8d
+      size: 2258
+    - path: src/iris_mlops/stages/export.py
+      hash: md5
+      md5: c5909ed03ff02dfe95a8facc2c0769d1
+      size: 1085
+    - path: src/iris_mlops/training.py
+      hash: md5
+      md5: 4c0d8bf31a278149ba1f341705543a9c
+      size: 2383
+    outs:
+    - path: models/model.onnx
+      hash: md5
+      md5: 6c157586b48732959e3c076bcdea8689
+      size: 6741
+    - path: parity.json
+      hash: md5
+      md5: 20a56f51b8bf315d68b6bb5e43377a5c
+      size: 121
