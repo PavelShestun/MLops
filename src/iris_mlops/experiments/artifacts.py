@@ -36,7 +36,7 @@ def plot_confusion(model: IrisMLP, x: torch.Tensor, y: torch.Tensor) -> Figure:
         matrix[true, pred] += 1
 
     fig, ax = plt.subplots(figsize=(5, 4))
-    ax.imshow(matrix, cmap="Blues")
+    ax.imshow(matrix.numpy(), cmap="Blues")
     ax.set_xticks(range(n), CLASS_NAMES)
     ax.set_yticks(range(n), CLASS_NAMES)
     ax.set_xlabel("предсказано")
