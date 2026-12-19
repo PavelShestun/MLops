@@ -38,3 +38,11 @@ select = ["E", "F", "I", "UP", "B"]
 [tool.pytest.ini_options]
 # где искать тесты: только в каталоге tests/
 testpaths = ["tests"]
+
+[tool.coverage.run]
+source = ["iris_mlops"]
+
+[tool.coverage.report]
+show_missing = true
+# Блок запуска модуля как скрипта тестами не вызывается — не считаем его пропуском
+exclude_also = ['if __name__ == "__main__":']
