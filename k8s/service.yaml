@@ -1,0 +1,17 @@
+# Service — постоянное имя и адрес для набора Pod с меткой app=iris-serve.
+# Pod приходят и уходят (и меняют IP), а имя iris-serve остаётся; запросы делятся между репликами.
+#   kubectl apply -f k8s/service.yaml -n stage
+#   внутри кластера: http://iris-serve (тот же namespace) или http://iris-serve.stage.svc.cluster.local
+#   с хоста: kubectl port-forward svc/iris-serve -n stage 8080:80
+apiVersion: v1
+kind: Service
+metadata:
+  name: iris-serve
+spec:
+  type: ClusterIP # адрес только внутри кластера; NodePort из одного файла в двух namespace конфликтовал бы
+  selector:
+    app: iris-serve
+  ports:
+    - name: http
+      port: 80
+      targetPort: http # имя порта контейнера из Deployment — 8000

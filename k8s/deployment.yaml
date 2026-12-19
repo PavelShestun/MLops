@@ -1,0 +1,61 @@
+# Deployment держит заданное число одинаковых Pod: удалённый или упавший Pod заменяется.
+#   kubectl apply -f k8s/deployment.yaml -n stage
+# Deployment → ReplicaSet (по одному на каждую версию шаблона) → Pod.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: iris-serve
+  labels:
+    app: iris-serve
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: iris-serve # должен совпадать с метками шаблона Pod ниже
+  template:
+    metadata:
+      labels:
+        app: iris-serve
+    spec:
+      containers:
+        - name: serve # это имя указывают в kubectl set image deployment/iris-serve serve=...
+          image: iris-serve:0.1
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: MODEL_PATH
+              # путь к файлу понимают обе версии образа: 0.1 и 0.2
+              value: /models/v1/model.onnx
+          ports:
+            - name: http
+              containerPort: 8000
+          volumeMounts:
+            - name: models
+              mountPath: /models
+              readOnly: true
+          # HEALTHCHECK из Dockerfile Kubernetes не использует — у него свои пробы.
+          # readiness: пока не прошла, Service не шлёт на Pod запросы.
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 5
+          # liveness: если перестала проходить, kubelet перезапускает контейнер.
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 10
+          # requests — сколько планировщик резервирует на узле; limits — потолок.
+          # Сервис занимает ~62 МиБ; при превышении limits памяти контейнер убивается (OOMKilled).
+          resources:
+            requests:
+              cpu: 50m
+              memory: 96Mi
+            limits:
+              memory: 256Mi
+      volumes:
+        - name: models
+          hostPath:
+            path: /artifacts
+            type: Directory
