@@ -1,0 +1,28 @@
+# Одиночный Pod: у него нет контроллера — удалённый Pod никто не восстановит.
+#   kubectl apply -f k8s/pod.yaml -n stage
+apiVersion: v1
+kind: Pod
+metadata:
+  name: iris-serve
+  labels:
+    app: iris-serve-single
+spec:
+  containers:
+    - name: serve
+      image: iris-serve:0.2
+      imagePullPolicy: IfNotPresent # образ загружен в узлы через kind load, из реестра его не взять
+      env:
+        - name: MODEL_PATH
+          value: /models/v1 # каталог версии: model.onnx + metadata.json
+      ports:
+        - name: http
+          containerPort: 8000
+      volumeMounts:
+        - name: models
+          mountPath: /models
+          readOnly: true
+  volumes:
+    - name: models
+      hostPath:
+        path: /artifacts # путь внутри узла kind — см. extraMounts в kind-config.yaml
+        type: Directory
