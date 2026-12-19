@@ -6,8 +6,8 @@ split:
   seed: 42
 
 train:
-  lr: 0.01
+  lr: 0.1
   epochs: 100
-  hidden: 16
+  hidden: 4
   batch_size: 16
   seed: 42

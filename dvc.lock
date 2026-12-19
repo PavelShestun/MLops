@@ -87,16 +87,16 @@ stages:
     params:
       params.yaml:
         train:
-          lr: 0.01
+          lr: 0.1
           epochs: 100
-          hidden: 16
+          hidden: 4
           batch_size: 16
           seed: 42
     outs:
     - path: models/model.pt
       hash: md5
-      md5: 551186b8920781e1a466b979093f68b9
-      size: 3325
+      md5: 82a88fb409f5b27fd623c8f5d360ac64
+      size: 3005
   evaluate:
     cmd: uv run python -m iris_mlops.stages.evaluate
     deps:
@@ -106,8 +106,8 @@ stages:
       size: 866
     - path: models/model.pt
       hash: md5
-      md5: 551186b8920781e1a466b979093f68b9
-      size: 3325
+      md5: 82a88fb409f5b27fd623c8f5d360ac64
+      size: 3005
     - path: src/iris_mlops/dataset.py
       hash: md5
       md5: 5a7be4189873b211ae8dec78a83393e8
@@ -127,5 +127,5 @@ stages:
     outs:
     - path: metrics.json
       hash: md5
-      md5: 0498235853f572660495fe463864e53a
+      md5: 20498ffe43c2e786117f33ba621cd86e
       size: 41
