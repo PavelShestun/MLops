@@ -1,0 +1,11 @@
+# Настройки сервиса отдельно от Deployment: один шаблон Pod — разные окружения и версии модели.
+#   kubectl apply -f k8s/configmap.yaml -n stage
+# Ключи становятся переменными окружения через envFrom в deployment.yaml.
+# Переменные читаются при старте процесса: после правки ConfigMap нужен
+#   kubectl rollout restart deployment/iris-serve -n stage
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: iris-serve-config
+data:
+  MODEL_PATH: /models/v2 # каталог версии модели внутри Pod
