@@ -67,3 +67,29 @@ jobs:
             report.xml
             coverage.xml
           retention-days: 7
+
+  docker:
+    name: образ ${{ matrix.image }}
+    needs: test # собираем только проверенный код
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        image: [serve, train]
+    steps:
+      - uses: actions/checkout@v7
+      - name: Собрать образ с тегом коммита
+        # ${GITHUB_SHA::7} — первые 7 символов хэша коммита, как в git log --oneline
+        run: >-
+          docker build -f docker/${{ matrix.image }}.Dockerfile
+          -t iris-${{ matrix.image }}:${GITHUB_SHA::7} .
+      - name: Проверить образ сервиса
+        if: matrix.image == 'serve'
+        run: |
+          tag=iris-serve:${GITHUB_SHA::7}
+          docker run --rm "$tag" python -c "import iris_mlops.serve; print('serve: импорт без ошибок')"
+          if docker run --rm "$tag" python -c "import torch" 2>/dev/null; then
+            echo "::error::в образе сервиса не должно быть torch"
+            exit 1
+          fi
+          echo "serve: torch в образе нет"
+      - run: docker image ls iris-${{ matrix.image }}
