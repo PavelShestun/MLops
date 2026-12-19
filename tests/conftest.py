@@ -38,5 +38,6 @@ def project_dir(tmp_path, monkeypatch):
     # тесты не должны писать в настоящий MLflow, даже если переменная задана в терминале
     monkeypatch.delenv("MLFLOW_TRACKING_URI", raising=False)
     monkeypatch.delenv("GIT_COMMIT", raising=False)
+    monkeypatch.delenv("MODEL_VERSION", raising=False)
     monkeypatch.chdir(tmp_path)
     return tmp_path

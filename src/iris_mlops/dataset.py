@@ -1,6 +1,7 @@
 """Чтение и запись CSV с ирисами и загрузка параметров пайплайна."""
 
 import csv
+import os
 from pathlib import Path
 from typing import Any
 
@@ -35,3 +36,17 @@ def features_of(row: Row) -> list[float]:
 def load_params(section: str, path: Path = Path("params.yaml")) -> dict[str, Any]:
     """Секция params.yaml — тот же файл читает DVC, чтобы отслеживать параметры."""
     return yaml.safe_load(path.read_text())[section]
+
+
+def env_overrides(params: dict[str, Any], prefix: str) -> dict[str, Any]:
+    """Переопределить параметры переменными окружения: TRAIN_HIDDEN=16 → hidden=16.
+
+    Тип значения берётся из params.yaml. Так настраивают запуск готового образа без
+    пересборки. DVC такие переопределения не видит — фактические значения
+    сохраняются в metadata.json версии и в MLflow.
+    """
+    result = dict(params)
+    for key, value in params.items():
+        if (raw := os.getenv(prefix + key.upper())) is not None:
+            result[key] = type(value)(raw)
+    return result

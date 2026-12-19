@@ -24,3 +24,6 @@ mlflow.log
 
 # torch.profiler: трасса для chrome://tracing / Perfetto
 *.trace.json
+
+# Выпущенные версии модели из контейнера обучения (iris_mlops.publish)
+artifacts/
