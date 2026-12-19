@@ -1,4 +1,7 @@
 [core]
-    remote = storage
+    remote = s3
 ['remote "storage"']
     url = /home/shestun/dvc-storage/iris-mlops
+['remote "s3"']
+    url = s3://iris-mlops/dvc
+    endpointurl = http://127.0.0.1:9000
