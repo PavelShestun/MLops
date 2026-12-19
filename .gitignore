@@ -1,0 +1,23 @@
+# Учебные материалы курса (могут содержать персональные данные/ключи) — не публикуем
+documents/
+
+# Windows-метаданные скачанных файлов
+*:Zone.Identifier
+
+# Python / uv
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# MLflow / артефакты
+mlruns/
+mlartifacts/
+mlflow.db
+
+# Секреты
+.env
