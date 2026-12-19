@@ -1686,6 +1686,7 @@ name = "iris-mlops"
 version = "0.1.0"
 source = { editable = "." }
 dependencies = [
+    { name = "matplotlib" },
     { name = "mlflow" },
     { name = "pyyaml" },
     { name = "torch", version = "2.16.0", source = { registry = "https://download.pytorch.org/whl/cpu" }, marker = "platform_python_implementation != 'PyPy' and sys_platform == 'darwin'" },
@@ -1703,6 +1704,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "matplotlib", specifier = ">=3.11.2" },
     { name = "mlflow", specifier = ">=3.18.2" },
     { name = "pyyaml", specifier = ">=6.0.5" },
     { name = "torch", specifier = ">=2.16.0", index = "https://download.pytorch.org/whl/cpu" },
