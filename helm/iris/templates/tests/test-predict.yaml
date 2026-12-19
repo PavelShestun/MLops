@@ -1,0 +1,47 @@
+# helm test iris -n stage — Pod проверяет релиз изнутри кластера через Service:
+# /health отвечает нужной версией модели, /predict (с ключом, если он включён) — virginica.
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ include "iris.fullname" . }}-test-predict
+  labels:
+    {{- include "iris.labels" . | nindent 4 }}
+  annotations:
+    "helm.sh/hook": test
+    "helm.sh/hook-delete-policy": before-hook-creation # прошлый тестовый Pod удаляется перед новым
+spec:
+  restartPolicy: Never
+  containers:
+    - name: predict
+      image: {{ include "iris.image" . }}
+      imagePullPolicy: {{ .Values.image.pullPolicy }}
+      env:
+        - name: BASE_URL
+          value: http://{{ include "iris.fullname" . }}-serve:{{ .Values.service.port }}
+        - name: EXPECTED_VERSION
+          value: {{ .Values.model.version | quote }}
+        {{- with .Values.apiKey.existingSecret }}
+        - name: API_KEY
+          valueFrom:
+            secretKeyRef:
+              name: {{ . }}
+              key: .api-key
+        {{- end }}
+      command:
+        - python
+        - -c
+        - |
+          import json, os, urllib.request
+          base = os.environ["BASE_URL"]
+          health = json.load(urllib.request.urlopen(base + "/health", timeout=5))
+          version = health["model"]["metadata"]["version"]
+          print("health:", health["status"], "версия", version, "auth", health["auth"])
+          assert version == os.environ["EXPECTED_VERSION"], "ждали " + os.environ["EXPECTED_VERSION"]
+          request = urllib.request.Request(
+              base + "/predict",
+              data=json.dumps({"features": [6.7, 3.0, 5.2, 2.3]}).encode(),
+              headers={"Content-Type": "application/json", "X-API-Key": os.environ.get("API_KEY", "")},
+          )
+          answer = json.load(urllib.request.urlopen(request, timeout=5))
+          print("predict:", answer["class"], answer["model_version"])
+          assert answer["class"] == "virginica"

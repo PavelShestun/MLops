@@ -2,7 +2,7 @@
 #   values.yaml → -f файл → -f другой файл → --set / --set-file (последнее побеждает)
 # Итоговые значения релиза: helm get values iris -n stage --all
 
-# Число реплик сервиса
+# Число реплик сервиса (не используется, если включён autoscaling)
 replicaCount: 3
 
 image:
@@ -36,6 +36,14 @@ resources:
     memory: 96Mi
   limits:
     memory: 256Mi
+
+# HPA: число реплик меняет Kubernetes по загрузке CPU, replicaCount игнорируется.
+# Нужен metrics-server; в kind его нет — HPA покажет <unknown>.
+autoscaling:
+  enabled: false
+  minReplicas: 1
+  maxReplicas: 5
+  targetCPUUtilizationPercentage: 80
 
 # Обучение в кластере: Job выпускает версию model.version на PVC (нужен models.persistence=true).
 train:

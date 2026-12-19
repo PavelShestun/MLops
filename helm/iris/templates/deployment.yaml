@@ -6,7 +6,9 @@ metadata:
     {{- include "iris.labels" . | nindent 4 }}
     app.kubernetes.io/component: serve
 spec:
+  {{- if not .Values.autoscaling.enabled }}
   replicas: {{ .Values.replicaCount }}
+  {{- end }}
   selector:
     matchLabels:
       {{- include "iris.selectorLabels" . | nindent 6 }}

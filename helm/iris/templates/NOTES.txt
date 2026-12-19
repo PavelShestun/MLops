@@ -16,3 +16,5 @@
 Обучение версии {{ .Values.model.version }}:
   kubectl logs -n {{ .Release.Namespace }} job/{{ include "iris.fullname" . }}-train-{{ .Values.model.version }} -f
 {{- end }}
+
+Проверка изнутри кластера: helm test {{ .Release.Name }} -n {{ .Release.Namespace }}
