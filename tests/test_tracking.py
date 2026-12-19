@@ -46,3 +46,14 @@ def test_train_logs_run_with_provenance_tags(split_data, monkeypatch, capsys):
     assert run["tags.train_data_md5"] == tracking.md5(split_data / "data/split/train.csv")
     artifacts = mlflow.MlflowClient().list_artifacts(run["run_id"])
     assert [a.path for a in artifacts] == ["model.pt"]
+
+
+def test_git_commit_from_env(monkeypatch):
+    monkeypatch.setenv("GIT_COMMIT", "abc1234")
+    assert tracking.git_commit() == "abc1234"
+
+
+def test_git_commit_without_git_binary(monkeypatch):
+    monkeypatch.delenv("GIT_COMMIT", raising=False)
+    monkeypatch.setenv("PATH", "")  # git не найти — как в образе python:3.12-slim
+    assert tracking.git_commit() == "unknown"

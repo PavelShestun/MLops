@@ -37,5 +37,6 @@ def project_dir(tmp_path, monkeypatch):
     (tmp_path / "params.yaml").write_text(PARAMS_YAML)
     # тесты не должны писать в настоящий MLflow, даже если переменная задана в терминале
     monkeypatch.delenv("MLFLOW_TRACKING_URI", raising=False)
+    monkeypatch.delenv("GIT_COMMIT", raising=False)
     monkeypatch.chdir(tmp_path)
     return tmp_path

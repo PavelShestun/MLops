@@ -22,10 +22,18 @@ def md5(path: Path) -> str:
 
 
 def git_commit() -> str:
-    """Короткий хэш HEAD; вне git-репозитория — 'unknown'."""
-    result = subprocess.run(
-        ["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, check=False
-    )
+    """Короткий хэш HEAD. В контейнере нет ни git, ни .git — хэш передают через GIT_COMMIT.
+
+    Вне git-репозитория и без переменной — 'unknown'.
+    """
+    if commit := os.getenv("GIT_COMMIT"):
+        return commit
+    try:
+        result = subprocess.run(
+            ["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, check=False
+        )
+    except FileNotFoundError:  # git не установлен
+        return "unknown"
     return result.stdout.strip() or "unknown"
 
 
