@@ -53,3 +53,26 @@ def test_missing_model_fails_at_startup(tmp_path, monkeypatch):
     monkeypatch.setenv("MODEL_PATH", str(tmp_path / "nope.onnx"))
     with pytest.raises(FileNotFoundError), TestClient(app):
         pass
+
+
+def test_version_dir_with_metadata(onnx_path, tmp_path, monkeypatch):
+    """MODEL_PATH — каталог версии, как его создаёт iris_mlops.publish."""
+    version_dir = tmp_path / "v2"
+    version_dir.mkdir()
+    (version_dir / "model.onnx").write_bytes(onnx_path.read_bytes())
+    (version_dir / "metadata.json").write_text('{"version": "v2", "accuracy": 0.97}')
+    monkeypatch.setenv("MODEL_PATH", str(version_dir))
+
+    with TestClient(app) as c:
+        health = c.get("/health").json()
+        answer = c.post("/predict", json={"features": [5.1, 3.5, 1.4, 0.2]}).json()
+
+    assert health["model"]["path"] == str(version_dir / "model.onnx")
+    assert health["model"]["metadata"]["accuracy"] == 0.97
+    assert answer["model_version"] == "v2"
+
+
+def test_model_file_without_metadata_has_no_version(client):
+    assert client.get("/health").json()["model"]["metadata"] is None
+    answer = client.post("/predict", json={"features": [5.1, 3.5, 1.4, 0.2]}).json()
+    assert answer["model_version"] is None

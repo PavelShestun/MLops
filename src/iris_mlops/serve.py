@@ -2,12 +2,14 @@
 
 uv run uvicorn iris_mlops.serve:app --port 8000
 MODEL_PATH=/models/model.onnx uvicorn iris_mlops.serve:app --host 0.0.0.0 --port 8000
+MODEL_PATH=/models/v2 ...   — каталог версии: model.onnx и metadata.json (iris_mlops.publish)
 
 Модуль импортирует только onnxruntime, numpy, fastapi и iris_mlops.labels,
 поэтому работает в образе с группой зависимостей serve.
 """
 
 import hashlib
+import json
 import os
 from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
@@ -22,10 +24,18 @@ from iris_mlops.labels import CLASS_NAMES
 
 
 class Model:
-    """ONNX-сессия и сведения о файле модели (md5 совпадает с хэшем в dvc.lock)."""
+    """ONNX-сессия и сведения о файле модели (md5 совпадает с хэшем в dvc.lock).
+
+    path — файл .onnx или каталог версии; metadata.json рядом с моделью необязателен.
+    """
 
     def __init__(self, path: Path) -> None:
+        if path.is_dir():
+            path = path / "model.onnx"
         self.path = path
+        meta = path.parent / "metadata.json"
+        self.metadata: dict | None = json.loads(meta.read_text()) if meta.exists() else None
+        self.version: str | None = self.metadata["version"] if self.metadata else None
         self.md5 = hashlib.md5(path.read_bytes()).hexdigest()
         self.session = ort.InferenceSession(str(path), providers=["CPUExecutionProvider"])
         self.input_name = self.session.get_inputs()[0].name
@@ -67,7 +77,10 @@ def _model() -> Model:
 @app.get("/health")
 def health() -> dict:
     m = _model()
-    return {"status": "ok", "model": {"path": str(m.path), "md5": m.md5}}
+    return {
+        "status": "ok",
+        "model": {"path": str(m.path), "md5": m.md5, "metadata": m.metadata},
+    }
 
 
 @app.post("/predict")
@@ -80,5 +93,6 @@ def predict(flower: Flower) -> dict:
         "probabilities": {
             name: round(float(p), 4) for name, p in zip(CLASS_NAMES, probs, strict=True)
         },
+        "model_version": m.version,
         "model_md5": m.md5,
     }
