@@ -1,0 +1,35 @@
+# CI на GitHub Actions: GitHub сам запускает проверки на каждый push и Pull Request.
+# Файл читается из того коммита, который проверяется, — у каждой ветки своя версия CI.
+name: CI
+
+on:
+  push:
+    branches: ["main", "pshestun/**"] # ** — ветки с любым числом частей через /
+  pull_request: # PR в любую ветку: проверки появятся на странице PR
+
+# Новый push в ту же ветку отменяет ещё идущий прогон предыдущего коммита
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+# Токену заданий достаточно читать код: CI ничего не публикует
+permissions:
+  contents: read
+
+env:
+  UV_VERSION: "0.13.1" # тот же uv, что локально и в Dockerfile
+
+jobs:
+  lint:
+    name: ruff + ty
+    runs-on: ubuntu-latest # чистая виртуальная машина на каждый прогон
+    steps:
+      - uses: actions/checkout@v7 # получить код проверяемого коммита
+      - uses: astral-sh/setup-uv@v10
+        with:
+          version: ${{ env.UV_VERSION }}
+          enable-cache: true # кэш скачанных пакетов между прогонами, ключ — uv.lock
+      - run: uv sync --locked # --locked: упасть, если uv.lock не соответствует pyproject.toml
+      - run: uv run ruff check --output-format=github . # ошибки — пометками прямо в коде на GitHub
+      - run: uv run ruff format --check .
+      - run: uv run ty check src tests
