@@ -44,9 +44,15 @@ select = ["E", "F", "I", "UP", "B"]
 [tool.pytest.ini_options]
 # где искать тесты: только в каталоге tests/
 testpaths = ["tests"]
+filterwarnings = [
+    # устаревший вызов SQLAlchemy внутри самого MLflow — не наш код
+    "ignore:.*noload.*:DeprecationWarning",
+]
 
 [tool.coverage.run]
 source = ["iris_mlops"]
+# Lightning — в отдельной группе зависимостей и в тестах не ставится
+omit = ["*/experiments/autolog.py"]
 
 [tool.coverage.report]
 show_missing = true
