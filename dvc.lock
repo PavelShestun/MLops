@@ -64,15 +64,35 @@ stages:
       hash: md5
       md5: 5a7be4189873b211ae8dec78a83393e8
       size: 1410
+    - path: src/iris_mlops/model.py
+      hash: md5
+      md5: 2626f12581eaaa625d6117149028072d
+      size: 1900
     - path: src/iris_mlops/stages/train.py
       hash: md5
-      md5: 7fd0958c710b7550b1b84250a14a0325
-      size: 1203
-    outs:
-    - path: models/centroids.json
+      md5: 8834660fce1be7900a6ed365ad667ef0
+      size: 638
+    - path: src/iris_mlops/training.py
       hash: md5
-      md5: 9c3d9bc48a3d4577b8ea51bb1f52d080
-      size: 321
+      md5: 4c0d8bf31a278149ba1f341705543a9c
+      size: 2383
+    - path: src/iris_mlops/transforms.py
+      hash: md5
+      md5: 8e5bcf7081039f93ba72e88ec8f7aa67
+      size: 1193
+    params:
+      params.yaml:
+        train:
+          lr: 0.01
+          epochs: 100
+          hidden: 16
+          batch_size: 16
+          seed: 42
+    outs:
+    - path: models/model.pt
+      hash: md5
+      md5: 551186b8920781e1a466b979093f68b9
+      size: 3325
   evaluate:
     cmd: uv run python -m iris_mlops.stages.evaluate
     deps:
@@ -80,20 +100,28 @@ stages:
       hash: md5
       md5: d74e734341fe25df28d54c73e064469e
       size: 866
-    - path: models/centroids.json
+    - path: models/model.pt
       hash: md5
-      md5: 9c3d9bc48a3d4577b8ea51bb1f52d080
-      size: 321
+      md5: 551186b8920781e1a466b979093f68b9
+      size: 3325
     - path: src/iris_mlops/dataset.py
       hash: md5
       md5: 5a7be4189873b211ae8dec78a83393e8
       size: 1410
+    - path: src/iris_mlops/model.py
+      hash: md5
+      md5: 2626f12581eaaa625d6117149028072d
+      size: 1900
     - path: src/iris_mlops/stages/evaluate.py
       hash: md5
-      md5: f1833dbd9c08fd1427d6d827935309ec
-      size: 1057
+      md5: c80dcb6d985550a3337186ca43840fd5
+      size: 652
+    - path: src/iris_mlops/training.py
+      hash: md5
+      md5: 4c0d8bf31a278149ba1f341705543a9c
+      size: 2383
     outs:
     - path: metrics.json
       hash: md5
-      md5: ca14baa8a92f1ad9806b2118f9d579d5
+      md5: 0498235853f572660495fe463864e53a
       size: 41

@@ -25,16 +25,23 @@ stages:
     deps:
     - data/split/train.csv
     - src/iris_mlops/dataset.py
+    - src/iris_mlops/model.py
     - src/iris_mlops/stages/train.py
+    - src/iris_mlops/training.py
+    - src/iris_mlops/transforms.py
+    params:
+    - train
     outs:
-    - models/centroids.json
+    - models/model.pt
   evaluate:
     cmd: uv run python -m iris_mlops.stages.evaluate
     deps:
     - data/split/test.csv
-    - models/centroids.json
+    - models/model.pt
     - src/iris_mlops/dataset.py
+    - src/iris_mlops/model.py
     - src/iris_mlops/stages/evaluate.py
+    - src/iris_mlops/training.py
     metrics:
     - metrics.json:
         cache: false
