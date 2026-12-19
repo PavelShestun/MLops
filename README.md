@@ -1,0 +1,28 @@
+# iris-mlops
+
+Учебный проект по курсу MLOps: на **одной маленькой задаче** (классификация ирисов
+крошечной нейросетью на PyTorch, обучение за секунды на CPU) по очереди проходим все практики курса.
+
+## Дорожная карта ДЗ
+
+| ДЗ | Тема | Что появится в проекте | Статус |
+|---|---|---|---|
+| 1 | uv, ruff, ty — каркас проекта | `pyproject.toml`, `src/iris_mlops/` | |
+| 2 | Git: ветки, коммиты, Pull Request | история веток и PR | |
+| 3 | DVC: версионирование данных, пайплайн | `data/*.dvc`, `dvc.yaml`, `params.yaml` | |
+| 4 | pytest: тесты, фикстуры, покрытие, monkeypatch | `tests/` | |
+| 5 | MLflow: трекинг экспериментов | `train.py` с логированием | |
+| 6 | DVC experiments, отладка и профилирование Torch | `dvc exp`, `torch.profiler` | |
+| 7 | Model Registry, ONNX, проверка паритета | регистрация, `export_onnx.py` | |
+| 8 | Docker: образы train и serve | `docker/`, `serve.py` (FastAPI) | |
+| 9 | Docker Compose: MLflow + сервис | `docker-compose.yml` | |
+| 10 | Kubernetes (kind): Deployment, Service | `k8s/` | |
+| 11 | ConfigMap, Secret, PVC | `k8s/configmap.yaml`, `secret` | |
+| 12 | Helm-чарт | `helm/iris-chart/` | |
+| 13 | CI/CD: GitHub Actions | `.github/workflows/ci.yml` | |
+| 14 | Airflow: оркестрация пайплайна | `dags/` | |
+| 15 | Финальный пайплайн и документация | итоговый README | |
+
+## Стек
+
+Python 3.12 · uv · ruff · ty · PyTorch · DVC · MLflow · pytest · ONNX · FastAPI · Docker · Kubernetes (kind) · Helm · GitHub Actions · Airflow
