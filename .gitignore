@@ -21,3 +21,6 @@ mlflow.db
 
 # MLflow: лог фонового сервера
 mlflow.log
+
+# torch.profiler: трасса для chrome://tracing / Perfetto
+*.trace.json
