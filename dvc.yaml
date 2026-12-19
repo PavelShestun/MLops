@@ -1,0 +1,40 @@
+stages:
+  prepare:
+    cmd: uv run python -m iris_mlops.stages.prepare
+    deps:
+    - data/raw/iris.csv
+    - src/iris_mlops/dataset.py
+    - src/iris_mlops/stages/prepare.py
+    params:
+    - prepare
+    outs:
+    - data/prepared/iris.csv
+  split:
+    cmd: uv run python -m iris_mlops.stages.split
+    deps:
+    - data/prepared/iris.csv
+    - src/iris_mlops/dataset.py
+    - src/iris_mlops/stages/split.py
+    params:
+    - split
+    outs:
+    - data/split/test.csv
+    - data/split/train.csv
+  train:
+    cmd: uv run python -m iris_mlops.stages.train
+    deps:
+    - data/split/train.csv
+    - src/iris_mlops/dataset.py
+    - src/iris_mlops/stages/train.py
+    outs:
+    - models/centroids.json
+  evaluate:
+    cmd: uv run python -m iris_mlops.stages.evaluate
+    deps:
+    - data/split/test.csv
+    - models/centroids.json
+    - src/iris_mlops/dataset.py
+    - src/iris_mlops/stages/evaluate.py
+    metrics:
+    - metrics.json:
+        cache: false
