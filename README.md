@@ -16,12 +16,12 @@
 | 7 | Model Registry, ONNX, проверка паритета | `onnx_export.py`, `registry/`, `parity.json` | ✅ |
 | 8 | Docker: образы train и serve | `docker/`, `serve.py` (FastAPI) | ✅ |
 | 9 | Docker Compose: MLflow, обучение, сервис | `compose.yaml` | ✅ |
-| 10 | Kubernetes (kind): Deployment, Service | `k8s/` | |
-| 11 | ConfigMap, Secret, PVC | `k8s/configmap.yaml`, `secret` | |
-| 12 | Helm-чарт | `helm/iris-chart/` | |
+| 10 | Docker в ML: CUDA, версии модели, выбор версии в сервисе | `docker/cuda/`, `publish.py`, `artifacts/vN/` | ✅ |
+| 11 | Kubernetes (kind): Deployment, Service | `k8s/` | |
+| 12 | ConfigMap, Secret, PVC | `k8s/configmap.yaml`, `secret` | |
 | 13 | CI/CD: GitHub Actions | `.github/workflows/ci.yml` | |
-| 14 | Airflow: оркестрация пайплайна | `dags/` | |
-| 15 | Финальный пайплайн и документация | итоговый README | |
+| 14 | Helm-чарт | `helm/iris-chart/` | |
+| 15 | Airflow: оркестрация пайплайна, итоговая документация | `dags/` | |
 
 ## Как запустить
 
@@ -47,6 +47,16 @@ curl -sS -X POST http://127.0.0.1:8000/predict -H 'Content-Type: application/jso
 GIT_COMMIT=$(git rev-parse --short HEAD) docker compose up -d --build
 # MLflow: http://127.0.0.1:5000, сервис: http://127.0.0.1:8000/docs
 docker compose down
+```
+
+Версии модели: обучение в контейнере выпускает `artifacts/<версия>/` (модель и `metadata.json`),
+сервис выбирает версию переменной `MODEL_PATH`:
+
+```bash
+docker run --rm --user "$(id -u):$(id -g)" -v "$PWD/data/split:/app/data/split:ro" \
+  -v "$PWD/artifacts:/artifacts" -e MODEL_VERSION=v2 -e TRAIN_HIDDEN=16 iris-train:0.3
+docker run -d --name iris-api -p 127.0.0.1:8000:8000 -v "$PWD/artifacts:/models:ro" \
+  -e MODEL_PATH=/models/v2 iris-serve:0.2
 ```
 
 Отчёты по каждому ДЗ — в `homework/hwNN/README.md`.
