@@ -9,3 +9,4 @@ metadata:
   name: iris-serve-config
 data:
   MODEL_PATH: /models/v2 # каталог версии модели внутри Pod
+  API_KEY_FILE: /etc/iris-secret/.api-key # файл из Secret iris-serve-secret (см. deployment.yaml)

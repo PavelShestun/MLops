@@ -19,9 +19,9 @@ spec:
     spec:
       containers:
         - name: serve # это имя указывают в kubectl set image deployment/iris-serve serve=...
-          image: iris-serve:0.2
+          image: iris-serve:0.3
           imagePullPolicy: IfNotPresent
-          # все ключи ConfigMap iris-serve-config — переменные окружения (MODEL_PATH)
+          # все ключи ConfigMap — переменные окружения: MODEL_PATH, API_KEY_FILE
           envFrom:
             - configMapRef:
                 name: iris-serve-config
@@ -31,6 +31,11 @@ spec:
           volumeMounts:
             - name: models
               mountPath: /models
+              readOnly: true
+            # Secret файлом: ключ .api-key станет скрытым файлом /etc/iris-secret/.api-key.
+            # Файл, в отличие от переменной, kubelet обновляет при смене Secret.
+            - name: api-key
+              mountPath: /etc/iris-secret
               readOnly: true
           # HEALTHCHECK из Dockerfile Kubernetes не использует — у него свои пробы.
           # readiness: пока не прошла, Service не шлёт на Pod запросы.
@@ -59,3 +64,6 @@ spec:
           hostPath:
             path: /artifacts
             type: Directory
+        - name: api-key
+          secret:
+            secretName: iris-serve-secret # создаётся командой, в Git его нет

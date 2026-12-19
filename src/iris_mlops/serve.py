@@ -3,12 +3,14 @@
 uv run uvicorn iris_mlops.serve:app --port 8000
 MODEL_PATH=/models/model.onnx uvicorn iris_mlops.serve:app --host 0.0.0.0 --port 8000
 MODEL_PATH=/models/v2 ...   — каталог версии: model.onnx и metadata.json (iris_mlops.publish)
+API_KEY_FILE=/etc/iris-secret/.api-key — /predict требует заголовок X-API-Key с этим ключом
 
 Модуль импортирует только onnxruntime, numpy, fastapi и iris_mlops.labels,
 поэтому работает в образе с группой зависимостей serve.
 """
 
 import hashlib
+import hmac
 import json
 import os
 from collections.abc import AsyncGenerator
@@ -17,7 +19,7 @@ from pathlib import Path
 
 import numpy as np
 import onnxruntime as ort
-from fastapi import FastAPI
+from fastapi import Depends, FastAPI, Header, HTTPException
 from pydantic import BaseModel, Field
 
 from iris_mlops.labels import CLASS_NAMES
@@ -74,16 +76,34 @@ def _model() -> Model:
     return model
 
 
+def require_api_key(x_api_key: str | None = Header(default=None)) -> None:
+    """Проверка ключа для /predict. Ключ лежит в файле (в Kubernetes — том из Secret).
+
+    Файл читается на каждый запрос: когда Secret меняют, kubelet обновляет файл,
+    и новый ключ начинает действовать без перезапуска. Без API_KEY_FILE проверки нет.
+    """
+    key_file = os.getenv("API_KEY_FILE")
+    if not key_file:
+        return
+    try:
+        expected = Path(key_file).read_text().strip()
+    except FileNotFoundError:  # ключ настроен, но не подключён — никого не пускаем
+        raise HTTPException(503, "файл с ключом API не найден") from None
+    if x_api_key is None or not hmac.compare_digest(x_api_key.encode(), expected.encode()):
+        raise HTTPException(401, "нужен заголовок X-API-Key с верным ключом")
+
+
 @app.get("/health")
 def health() -> dict:
     m = _model()
     return {
         "status": "ok",
         "model": {"path": str(m.path), "md5": m.md5, "metadata": m.metadata},
+        "auth": "api-key" if os.getenv("API_KEY_FILE") else "off",
     }
 
 
-@app.post("/predict")
+@app.post("/predict", dependencies=[Depends(require_api_key)])
 def predict(flower: Flower) -> dict:
     m = _model()
     probs = m.probabilities([flower.features])[0]
