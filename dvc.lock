@@ -1,0 +1,99 @@
+schema: '2.0'
+stages:
+  prepare:
+    cmd: uv run python -m iris_mlops.stages.prepare
+    deps:
+    - path: data/raw/iris.csv
+      hash: md5
+      md5: 013d0da08d6506664ce640459139176b
+      size: 3858
+    - path: src/iris_mlops/dataset.py
+      hash: md5
+      md5: 5a7be4189873b211ae8dec78a83393e8
+      size: 1410
+    - path: src/iris_mlops/stages/prepare.py
+      hash: md5
+      md5: c9123f322ec3f83d10db5308dfbc6a57
+      size: 1059
+    params:
+      params.yaml:
+        prepare:
+          drop_duplicates: true
+    outs:
+    - path: data/prepared/iris.csv
+      hash: md5
+      md5: a19620f1ab81b936b8b0aa606de5a97f
+      size: 2738
+  split:
+    cmd: uv run python -m iris_mlops.stages.split
+    deps:
+    - path: data/prepared/iris.csv
+      hash: md5
+      md5: a19620f1ab81b936b8b0aa606de5a97f
+      size: 2738
+    - path: src/iris_mlops/dataset.py
+      hash: md5
+      md5: 5a7be4189873b211ae8dec78a83393e8
+      size: 1410
+    - path: src/iris_mlops/stages/split.py
+      hash: md5
+      md5: 448ac6ff578fd0e62b69613e989ead87
+      size: 1253
+    params:
+      params.yaml:
+        split:
+          test_ratio: 0.2
+          seed: 42
+    outs:
+    - path: data/split/test.csv
+      hash: md5
+      md5: 394b292ed48c036c552618824b915484
+      size: 596
+    - path: data/split/train.csv
+      hash: md5
+      md5: d3c3e21f325cde0ec87dcf10f7d0e59b
+      size: 2198
+  train:
+    cmd: uv run python -m iris_mlops.stages.train
+    deps:
+    - path: data/split/train.csv
+      hash: md5
+      md5: d3c3e21f325cde0ec87dcf10f7d0e59b
+      size: 2198
+    - path: src/iris_mlops/dataset.py
+      hash: md5
+      md5: 5a7be4189873b211ae8dec78a83393e8
+      size: 1410
+    - path: src/iris_mlops/stages/train.py
+      hash: md5
+      md5: 7fd0958c710b7550b1b84250a14a0325
+      size: 1203
+    outs:
+    - path: models/centroids.json
+      hash: md5
+      md5: d01c1ffb07e33178fc4973d835f1e11a
+      size: 302
+  evaluate:
+    cmd: uv run python -m iris_mlops.stages.evaluate
+    deps:
+    - path: data/split/test.csv
+      hash: md5
+      md5: 394b292ed48c036c552618824b915484
+      size: 596
+    - path: models/centroids.json
+      hash: md5
+      md5: d01c1ffb07e33178fc4973d835f1e11a
+      size: 302
+    - path: src/iris_mlops/dataset.py
+      hash: md5
+      md5: 5a7be4189873b211ae8dec78a83393e8
+      size: 1410
+    - path: src/iris_mlops/stages/evaluate.py
+      hash: md5
+      md5: b8cd271fa33f7b6436e190c996ac9efe
+      size: 1008
+    outs:
+    - path: metrics.json
+      hash: md5
+      md5: e8b6f159cad1064c61ba99b09fb386c7
+      size: 38
