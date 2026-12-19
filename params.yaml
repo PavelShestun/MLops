@@ -2,5 +2,5 @@ prepare:
   drop_duplicates: true
 
 split:
-  test_ratio: 0.2
+  test_ratio: 0.3
   seed: 42
