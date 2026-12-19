@@ -1,0 +1,20 @@
+# Локальный кластер Kubernetes в Docker: каждый узел — контейнер.
+#   kind create cluster --name iris --config k8s/kind-config.yaml   (из корня проекта)
+# Один control-plane управляет кластером, два worker запускают Pod — планировщику есть из чего
+# выбирать. Третьего worker, как на занятии, нет: в WSL всего ~5 ГБ памяти.
+kind: Cluster
+apiVersion: kind.x-k8s.io/v1alpha4
+nodes:
+  - role: control-plane
+  - role: worker
+    extraMounts:
+      # Папка версий модели с хоста (ДЗ 10) появляется внутри узла как /artifacts.
+      # Относительный путь kind считает от текущего каталога — запускайте из корня проекта.
+      - hostPath: ./artifacts
+        containerPath: /artifacts
+        readOnly: true
+  - role: worker
+    extraMounts:
+      - hostPath: ./artifacts
+        containerPath: /artifacts
+        readOnly: true
