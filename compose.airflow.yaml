@@ -1,0 +1,43 @@
+# Airflow для конвейера Iris (ДЗ 15): один контейнер standalone —
+# API и веб-интерфейс, планировщик, dag-processor и triggerer вместе. Учебный стенд, не прод.
+#   GIT_COMMIT=$(git rev-parse --short HEAD) docker compose -f compose.airflow.yaml up -d --build
+#   http://localhost:8080
+#   docker compose -f compose.airflow.yaml down      # история и логи остаются в томах
+name: iris-airflow
+
+services:
+  airflow:
+    build:
+      context: .
+      dockerfile: docker/airflow.Dockerfile
+    image: iris-airflow:0.1
+    command: standalone
+    # ваш uid: выпущенные версии в ./artifacts будут вашими, а не пользователя 50000.
+    # Группа 0 — так образ Airflow поддерживает произвольный uid.
+    user: "${AIRFLOW_UID:-1000}:0"
+    ports:
+      - "127.0.0.1:8080:8080" # только локально: вход без пароля
+    environment:
+      AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+      # все посетители — администраторы без входа; только для личного стенда
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "True"
+      # история запусков и логи задач — в томах, а не в слое контейнера: переживут down
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: sqlite:////opt/airflow/db/airflow.db
+      # новые файлы в dags/ замечаются за 30 с, а не за 5 минут по умолчанию
+      AIRFLOW__DAG_PROCESSOR__REFRESH_INTERVAL: "30"
+      GIT_COMMIT: ${GIT_COMMIT:-unknown} # попадёт в metadata.json выпущенной версии
+    volumes:
+      - ./dags:/opt/airflow/dags:ro # DAG-файлы: правка видна без пересборки образа
+      - ./artifacts:/opt/iris/artifacts # выпущенные версии — те же, что читает сервис
+      - airflow-db:/opt/airflow/db
+      - airflow-logs:/opt/airflow/logs
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "--silent", "http://localhost:8080/api/v2/monitor/health"]
+      interval: 15s
+      timeout: 5s
+      start_period: 60s
+      retries: 5
+
+volumes:
+  airflow-db:
+  airflow-logs:
