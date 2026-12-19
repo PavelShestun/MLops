@@ -61,9 +61,8 @@ spec:
               memory: 256Mi
       volumes:
         - name: models
-          hostPath:
-            path: /artifacts
-            type: Directory
+          persistentVolumeClaim:
+            claimName: iris-models # версии модели пишет Job iris-train (train-job.yaml)
         - name: api-key
           secret:
             secretName: iris-serve-secret # создаётся командой, в Git его нет

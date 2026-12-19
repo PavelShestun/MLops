@@ -1,0 +1,17 @@
+# Заявка на постоянный том для версий модели: его пишет Job обучения, читает сервис.
+#   kubectl apply -f k8s/pvc.yaml -n stage
+# StorageClass standard в kind (rancher.io/local-path) создаёт том на диске одного узла:
+#   WaitForFirstConsumer — том появится, когда его запросит первый Pod, на узле этого Pod;
+#   ReadWriteOnce — на запись с одного узла, поэтому все Pod с этим томом окажутся на нём;
+#   reclaimPolicy Delete — удалите заявку, и том со всеми версиями модели удалится.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: iris-models
+spec:
+  accessModes:
+    - ReadWriteOnce
+  volumeMode: Filesystem
+  resources:
+    requests:
+      storage: 1Gi

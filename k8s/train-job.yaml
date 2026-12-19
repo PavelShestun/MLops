@@ -1,0 +1,43 @@
+# Обучение в кластере: Job запускает Pod до успешного завершения и не перезапускает его после.
+#   kubectl create configmap iris-data -n stage --from-file=data/split/
+#   kubectl apply -f k8s/train-job.yaml -n stage
+# Данные — файлы из ConfigMap iris-data (train.csv, test.csv), результат — версия модели на PVC.
+# Spec Job не меняется после создания: новая версия — delete, правка MODEL_VERSION, apply.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: iris-train
+spec:
+  backoffLimit: 0 # обучение детерминированное: повтор даст ту же ошибку, а версию publish не перезапишет
+  template:
+    metadata:
+      labels:
+        app: iris-train
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: train
+          image: iris-train:0.3
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: MODEL_VERSION
+              value: v3
+          volumeMounts:
+            - name: data
+              mountPath: /app/data/split
+              readOnly: true
+            - name: models
+              mountPath: /artifacts # MODEL_DIR в образе обучения
+          resources:
+            requests:
+              cpu: 200m
+              memory: 384Mi
+            limits:
+              memory: 1Gi
+      volumes:
+        - name: data
+          configMap:
+            name: iris-data
+        - name: models
+          persistentVolumeClaim:
+            claimName: iris-models
