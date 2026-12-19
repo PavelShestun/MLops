@@ -1,0 +1,6 @@
+prepare:
+  drop_duplicates: true
+
+split:
+  test_ratio: 0.2
+  seed: 42
