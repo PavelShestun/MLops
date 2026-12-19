@@ -8,7 +8,7 @@
 | ДЗ | Тема | Что появится в проекте | Статус |
 |---|---|---|---|
 | 1 | uv, ruff, ty — каркас проекта | `pyproject.toml`, `src/iris_mlops/` | ✅ |
-| 2 | Git: ветки, коммиты, Pull Request | история веток и PR | |
+| 2 | Git: ветки, коммиты, Pull Request | история веток и PR | ✅ |
 | 3 | DVC: версионирование данных, пайплайн | `data/*.dvc`, `dvc.yaml`, `params.yaml` | |
 | 4 | pytest: тесты, фикстуры, покрытие, monkeypatch | `tests/` | |
 | 5 | MLflow: трекинг экспериментов | `train.py` с логированием | |
