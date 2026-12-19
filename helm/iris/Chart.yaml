@@ -7,6 +7,6 @@ name: iris
 description: Iris — сервис классификации (FastAPI + ONNX) и обучение модели в кластере
 type: application
 # version — версия самого чарта (шаблонов); меняется при правке шаблонов.
-version: 0.1.0
+version: 0.2.0
 # appVersion — версия приложения: тег образа iris-serve, если image.tag пуст.
 appVersion: "0.3"

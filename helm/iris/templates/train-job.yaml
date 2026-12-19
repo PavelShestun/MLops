@@ -1,0 +1,45 @@
+{{- if .Values.train.enabled }}
+{{- if not .Values.models.persistence }}
+{{- fail "train.enabled=true требует models.persistence=true: каталог узла смонтирован только для чтения" }}
+{{- end }}
+# Свой Job на каждую версию: spec Job менять нельзя, а новое имя — новый Job.
+# Сменили model.version — Helm удалит Job прошлой версии и создаст новый; модели на PVC останутся.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: {{ include "iris.fullname" . }}-train-{{ .Values.model.version }}
+  labels:
+    {{- include "iris.labels" . | nindent 4 }}
+    app.kubernetes.io/component: train
+spec:
+  backoffLimit: 0
+  template:
+    metadata:
+      labels:
+        {{- include "iris.selectorLabels" . | nindent 8 }}
+        app.kubernetes.io/component: train
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: train
+          image: "{{ .Values.train.image.repository }}:{{ .Values.train.image.tag }}"
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          env:
+            - name: MODEL_VERSION
+              value: {{ .Values.model.version | quote }}
+          volumeMounts:
+            - name: data
+              mountPath: /app/data/split
+              readOnly: true
+            - name: models
+              mountPath: /artifacts
+          resources:
+            {{- toYaml .Values.train.resources | nindent 12 }}
+      volumes:
+        - name: data
+          configMap:
+            name: {{ include "iris.fullname" . }}-data
+        - name: models
+          persistentVolumeClaim:
+            claimName: {{ include "iris.fullname" . }}-models
+{{- end }}

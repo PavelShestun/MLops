@@ -1,0 +1,12 @@
+# Окружение production: модель обучается в кластере и хранится на PVC
+#   helm upgrade --install iris helm/iris -n production -f helm/iris/values-production.yaml \
+#     --set-file train.data.train=data/split/train.csv --set-file train.data.test=data/split/test.csv
+replicaCount: 2
+model:
+  version: v3
+models:
+  persistence: true
+apiKey:
+  existingSecret: iris-serve-secret
+train:
+  enabled: true

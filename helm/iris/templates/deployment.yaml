@@ -21,6 +21,22 @@ spec:
         {{- include "iris.selectorLabels" . | nindent 8 }}
         app.kubernetes.io/component: serve
     spec:
+      # Сервис стартует, только когда модель на месте: с PVC её сначала выпускает Job.
+      initContainers:
+        - name: wait-model
+          image: {{ include "iris.image" . }}
+          imagePullPolicy: {{ .Values.image.pullPolicy }}
+          envFrom:
+            - configMapRef:
+                name: {{ include "iris.fullname" . }}-serve
+          command:
+            - sh
+            - -c
+            - until [ -f "$MODEL_PATH/model.onnx" ]; do echo "ждём $MODEL_PATH/model.onnx"; sleep 5; done
+          volumeMounts:
+            - name: models
+              mountPath: /models
+              readOnly: true
       containers:
         - name: serve
           image: {{ include "iris.image" . }}
@@ -55,9 +71,14 @@ spec:
             {{- toYaml .Values.resources | nindent 12 }}
       volumes:
         - name: models
+          {{- if .Values.models.persistence }}
+          persistentVolumeClaim:
+            claimName: {{ include "iris.fullname" . }}-models
+          {{- else }}
           hostPath:
             path: {{ .Values.models.hostPath }}
             type: Directory
+          {{- end }}
         {{- with .Values.apiKey.existingSecret }}
         - name: api-key
           secret:

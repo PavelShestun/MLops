@@ -11,4 +11,8 @@
   KEY=$(kubectl get secret {{ .Values.apiKey.existingSecret }} -n {{ .Release.Namespace }} -o jsonpath='{.data.\.api-key}' | base64 -d)
   curl -X POST http://127.0.0.1:8080/predict -H "X-API-Key: $KEY" -H 'Content-Type: application/json' -d '{"features": [6.7, 3.0, 5.2, 2.3]}'
 {{- end }}
+{{- if .Values.train.enabled }}
 
+Обучение версии {{ .Values.model.version }}:
+  kubectl logs -n {{ .Release.Namespace }} job/{{ include "iris.fullname" . }}-train-{{ .Values.model.version }} -f
+{{- end }}

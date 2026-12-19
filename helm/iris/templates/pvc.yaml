@@ -1,0 +1,16 @@
+{{- if .Values.models.persistence }}
+# Том для версий модели: Job пишет, сервис читает.
+# helm uninstall удалит заявку, а с ней (reclaimPolicy Delete) и все версии модели.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: {{ include "iris.fullname" . }}-models
+  labels:
+    {{- include "iris.labels" . | nindent 4 }}
+spec:
+  accessModes:
+    - ReadWriteOnce
+  resources:
+    requests:
+      storage: {{ .Values.models.size }}
+{{- end }}

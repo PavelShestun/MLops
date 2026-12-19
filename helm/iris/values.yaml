@@ -13,9 +13,13 @@ image:
 model:
   version: v1 # каталог /models/<version>; сервис читает /models/<version>/model.onnx
 
-# Где лежат версии модели: каталог узла kind (artifacts/ проекта, смонтирован через kind-config.yaml)
+# Где лежат версии модели
 models:
+  # false — каталог узла kind (artifacts/ проекта, смонтирован в узлы через kind-config.yaml)
+  # true  — PVC: версии выпускает Job обучения (train.enabled)
+  persistence: false
   hostPath: /artifacts
+  size: 1Gi # объём PVC
 
 apiKey:
   # Имя Secret с ключом .api-key. Чарт Secret не создаёт: ключа нет ни в Git, ни в values.
@@ -32,3 +36,21 @@ resources:
     memory: 96Mi
   limits:
     memory: 256Mi
+
+# Обучение в кластере: Job выпускает версию model.version на PVC (нужен models.persistence=true).
+train:
+  enabled: false
+  image:
+    repository: iris-train
+    tag: "0.3"
+  # Данные — содержимое файлов, передаётся при установке:
+  #   --set-file train.data.train=data/split/train.csv --set-file train.data.test=data/split/test.csv
+  data:
+    train: ""
+    test: ""
+  resources:
+    requests:
+      cpu: 200m
+      memory: 384Mi
+    limits:
+      memory: 1Gi
