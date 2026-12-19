@@ -10,7 +10,7 @@
 | 1 | uv, ruff, ty — каркас проекта | `pyproject.toml`, `src/iris_mlops/` | ✅ |
 | 2 | Git: ветки, коммиты, Pull Request | история веток и PR | ✅ |
 | 3 | DVC: версионирование данных, пайплайн | `data/*.dvc`, `dvc.yaml`, `params.yaml` | ✅ |
-| 4 | pytest: тесты, фикстуры, покрытие, monkeypatch | `tests/` | |
+| 4 | pytest: тесты, фикстуры, покрытие, monkeypatch | `tests/` | ✅ |
 | 5 | MLflow: трекинг экспериментов | `train.py` с логированием | |
 | 6 | DVC experiments, отладка и профилирование Torch | `dvc exp`, `torch.profiler` | |
 | 7 | Model Registry, ONNX, проверка паритета | регистрация, `export_onnx.py` | |
