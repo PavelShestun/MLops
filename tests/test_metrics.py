@@ -1,0 +1,5 @@
+from iris_mlops.metrics import accuracy
+
+
+def test_accuracy():
+    assert accuracy(8, 10) == 0.8
