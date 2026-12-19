@@ -8,8 +8,6 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
-    "matplotlib>=3.11.2",
-    "mlflow>=3.18.2",
     "onnx>=1.24.0",
     "onnxruntime>=1.32.0",
     "onnxscript>=0.7.2",
@@ -27,6 +25,7 @@ build-backend = "uv_build"
 [dependency-groups]
 dev = [
     "dvc[s3]>=3.67.1",
+    "httpx2>=2.18.1",
     "pytest>=9.2.0",
     "pytest-cov>=7.1.0",
     "ruff>=0.17.8",
@@ -34,6 +33,15 @@ dev = [
 ]
 lightning = [
     "lightning>=2.6.6",
+]
+serve = [
+    "fastapi>=0.168.3",
+    "onnxruntime>=1.32.0",
+    "uvicorn[standard]>=0.58.0",
+]
+tracking = [
+    "matplotlib>=3.11.2",
+    "mlflow>=3.18.2",
 ]
 
 [tool.ruff]
@@ -70,3 +78,8 @@ torch = { index = "pytorch-cpu" }
 name = "pytorch-cpu"
 url = "https://download.pytorch.org/whl/cpu"
 explicit = true
+
+[tool.uv]
+# `uv sync` и `uv run` без флагов ставят всё для разработки.
+# Docker-образы выбирают группы явно: --no-default-groups (train), --only-group serve (serve)
+default-groups = ["dev", "tracking", "serve", "lightning"]
