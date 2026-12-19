@@ -90,8 +90,8 @@ stages:
       size: 1410
     - path: src/iris_mlops/stages/evaluate.py
       hash: md5
-      md5: b8cd271fa33f7b6436e190c996ac9efe
-      size: 1008
+      md5: f1833dbd9c08fd1427d6d827935309ec
+      size: 1057
     outs:
     - path: metrics.json
       hash: md5
